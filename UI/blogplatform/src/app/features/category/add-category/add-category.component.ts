@@ -1,0 +1,45 @@
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { AddCategoryRequest } from '../models/add-category-request.model';
+import { CategoryService } from '../services/category.service';
+import { Subscription } from 'rxjs';
+import { OnDestroy } from '@angular/core';
+import { Router } from '@angular/router';
+@Component({
+  selector: 'app-add-category',
+  standalone: true,
+  imports: [FormsModule],
+  templateUrl: './add-category.component.html',
+  styleUrl: './add-category.component.css'
+})
+export class AddCategoryComponent implements OnDestroy {
+
+  private addCategorySubscription?: Subscription;
+
+  model: AddCategoryRequest;
+  constructor (private categoryService: CategoryService, private router : Router) {
+    this.model = {
+      name: '',
+      urlHandle: ''
+    };
+  }
+  
+  onFormSubmit() {
+    this.addCategorySubscription = this.categoryService.addCategory(this.model).subscribe({
+      next: (response) => {
+        console.log('Category added successfully');
+        this.router.navigateByUrl('/admin/categories');
+      },
+      error: (error) => {
+        console.error('Error adding category:', error);
+      }
+    }); 
+  }
+
+  ngOnDestroy(): void {
+    if (this.addCategorySubscription) {
+      this.addCategorySubscription.unsubscribe();
+    }
+  }
+}
